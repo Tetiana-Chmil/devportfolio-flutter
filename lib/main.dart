@@ -4,6 +4,12 @@ void main() {
   runApp(const DevPortfolioApp());
 }
 
+// Константи профілю (винесено з UI-розмітки після Code Review)
+const String kAuthorName = 'Тетяна Чміль';
+const String kAuthorRole = 'Junior Software Engineer · Група КІ-31';
+const String kAuthorSpecialty = '123 «Комп\'ютерна інженерія»';
+const String kAvatarPath = 'assets/images/tetiana_chmil.jpg';
+
 class Project {
   final String title;
   final String stack;
@@ -84,11 +90,17 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('DevPortfolio'),
         actions: [
-          Row(
-            children: [
-              const Icon(Icons.dark_mode, size: 20),
-              Switch(value: isDarkMode, onChanged: onThemeChanged),
-            ],
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.dark_mode, size: 20),
+                  Switch(value: isDarkMode, onChanged: onThemeChanged),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -106,9 +118,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      backgroundImage: AssetImage(
-                        'assets/images/tetiana_chmil.jpg',
-                      ),
+                      backgroundImage: AssetImage(kAvatarPath),
                     ),
                     const SizedBox(width: 16),
                     const Expanded(
@@ -116,16 +126,16 @@ class HomeScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Тетяна Чміль',
+                            kAuthorName,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           SizedBox(height: 4),
-                          Text('Junior Software Engineer · Група КІ-31'),
+                          Text(kAuthorRole),
                           Text(
-                            '123 «Комп’ютерна інженерія»',
+                            kAuthorSpecialty,
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
@@ -174,7 +184,7 @@ class HomeScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.mail_outline),
-                label: const Text('Зворотний зв’язок'),
+                label: const Text('Зворотний зв\'язок'),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -270,6 +280,7 @@ class _ContactScreenState extends State<ContactScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
   String _statusText = '';
+  bool _isError = false;
 
   void _sendMessage() {
     final name = _nameController.text.trim();
@@ -277,8 +288,12 @@ class _ContactScreenState extends State<ContactScreen> {
 
     setState(() {
       if (name.isEmpty || msg.isEmpty) {
-        _statusText = 'Будь ласка, заповніть ім’я та текст повідомлення.';
+        _statusText = 'Будь ласка, заповніть ім\'я та текст повідомлення.';
+      } else if (msg.length < 5) {
+        _isError = true;
+        _statusText = 'Повідомлення має містити щонайменше 5 символів.';
       } else {
+        _isError = false;
         _statusText = 'Дякуємо, $name! Повідомлення «$msg» збережено.';
         _nameController.clear();
         _messageController.clear();
@@ -295,8 +310,10 @@ class _ContactScreenState extends State<ContactScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final statusColor = _isError ? Colors.red : Colors.blue;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Зворотний зв’язок')),
+      appBar: AppBar(title: const Text('Зворотний зв\'язок')),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -304,14 +321,16 @@ class _ContactScreenState extends State<ContactScreen> {
           children: [
             TextField(
               controller: _nameController,
+              maxLength: 50,
               decoration: const InputDecoration(
-                labelText: 'Ваше ім’я',
+                labelText: 'Ваше ім\'я',
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _messageController,
+              maxLength: 500,
               maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'Повідомлення',
@@ -332,9 +351,9 @@ class _ContactScreenState extends State<ContactScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue),
+                  border: Border.all(color: statusColor),
                 ),
                 child: Text(_statusText),
               ),
